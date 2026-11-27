@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLink | Flights</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">Sky<span>Link</span></div>
+    <p>Airline Reservation and Airport Operations</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Flight Status Board</h2>
+      <p class="hint">Data comes from PostgreSQL through <code>GET /api/flights</code></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Flight</th><th>From</th><th>To</th><th>Departure</th><th>Price (PKR)</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="flight-rows"><tr><td colspan="7">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Add a Flight</h2>
+      <p class="hint">Saves to PostgreSQL through <code>POST /api/flights</code></p>
+      <form id="flight-form">
+        <label>Flight no <input name="flight_no" placeholder="SL400" required></label>
+        <label>Aircraft <select name="aircraft_id" id="aircraft" required></select></label>
+        <label>From <select name="origin_id" id="origin" required></select></label>
+        <label>To <select name="destination_id" id="destination" required></select></label>
+        <label>Departure <input type="datetime-local" name="departure_time" required></label>
+        <label>Arrival <input type="datetime-local" name="arrival_time" required></label>
+        <label>Price (PKR) <input type="number" name="base_price" min="1" required></label>
+        <button type="submit">Add Flight</button>
+      </form>
+      <p id="message"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
