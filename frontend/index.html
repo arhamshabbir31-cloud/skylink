@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <nav id="nav"></nav>
   <header>
     <div class="logo">Sky<span>Link</span></div>
     <p>Airline Reservation and Airport Operations</p>
@@ -16,6 +17,7 @@
     <section class="card">
       <h2>Flight Status Board</h2>
       <p class="hint">Data comes from PostgreSQL through <code>GET /api/flights</code></p>
+      <p class="notice" id="notice" hidden></p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -26,7 +28,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="add-flight" hidden>
       <h2>Add a Flight</h2>
       <p class="hint">Saves to PostgreSQL through <code>POST /api/flights</code></p>
       <form id="flight-form">
@@ -43,6 +45,7 @@
     </section>
   </main>
 
+  <script src="auth.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

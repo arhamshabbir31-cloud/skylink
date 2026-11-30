@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLink | Sign up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <aside class="auth-side">
+      <a class="nav-logo big" href="index.html">Sky<span>Link</span></a>
+      <h1>Fly smarter with SkyLink.</h1>
+      <p>Create a free passenger account to book flights and earn loyalty points on every trip.</p>
+      <svg class="plane" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M62 30c0-2-2-3-4-3H40L26 6h-6l7 21H14l-5-6H4l3 11-3 11h5l5-6h13l-7 21h6l14-21h18c2 0 4-1 4-3z"/></svg>
+    </aside>
+
+    <main class="auth-card">
+      <h2>Create your account</h2>
+      <p class="hint">It takes less than a minute</p>
+
+      <form id="signup-form" class="stack">
+        <label>Full name <input name="name" placeholder="Ali Khan" required></label>
+        <label>Email <input type="email" name="email" placeholder="you@example.com" required></label>
+        <label>Phone <input name="phone" placeholder="03XX XXXXXXX"></label>
+        <label>Password <input type="password" name="password" minlength="6" placeholder="At least 6 characters" required></label>
+        <label>Confirm password <input type="password" name="confirm" minlength="6" required></label>
+        <button type="submit" class="btn-primary">Sign up</button>
+      </form>
+      <p id="message"></p>
+
+      <p class="switch">Already have an account? <a href="login.html">Log in</a></p>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const form = document.getElementById('signup-form');
+    const msg = document.getElementById('message');
+
+    // POST /api/auth/signup
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(form));
+      if (body.password !== body.confirm) {
+        msg.textContent = 'Passwords do not match'; msg.className = 'error'; return;
+      }
+      delete body.confirm;
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.error; msg.className = 'error'; return; }
+      saveSession(data.token, data.user);
+      window.location.href = 'account.html';
+    });
+  </script>
+</body>
+</html>

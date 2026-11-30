@@ -1,6 +1,10 @@
 // Frontend: talks to the backend using get / post / patch / delete URLs
 const API = '/api';
 
+// Who can do what on this page
+const canAddOrDelete = hasRole('admin', 'airline_staff');
+const canChangeStatus = hasRole('admin', 'airline_staff', 'airport_staff');
+
 // GET: show all flights
 async function loadFlights() {
   const res = await fetch(`${API}/flights`);
@@ -18,27 +22,29 @@ async function loadFlights() {
       <td>${new Date(f.departure_time).toLocaleString()}</td>
       <td>${Number(f.base_price).toLocaleString()}</td>
       <td>
-        <select class="status ${f.status}" onchange="changeStatus(${f.flight_id}, this.value)">
-          ${statuses.map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}
-        </select>
+        ${canChangeStatus
+          ? `<select class="status ${f.status}" onchange="changeStatus(${f.flight_id}, this.value)">
+               ${statuses.map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}
+             </select>`
+          : `<span class="pill ${f.status}">${f.status}</span>`}
       </td>
-      <td><button class="delete" onclick="deleteFlight(${f.flight_id})">Delete</button></td>
+      <td>${canAddOrDelete ? `<button class="delete" onclick="deleteFlight(${f.flight_id})">Delete</button>` : ''}</td>
     </tr>`).join('');
 }
 
 // PATCH: change a flight's status
 async function changeStatus(id, status) {
-  await fetch(`${API}/flights/${id}`, {
+  const res = await apiFetch(`${API}/flights/${id}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status })
   });
+  if (!res.ok) showMessage((await res.json()).error, false);
   loadFlights();
 }
 
 // DELETE: remove a flight
 async function deleteFlight(id) {
-  const res = await fetch(`${API}/flights/${id}`, { method: 'DELETE' });
+  const res = await apiFetch(`${API}/flights/${id}`, { method: 'DELETE' });
   const data = await res.json();
   showMessage(data.message || data.error, res.ok);
   loadFlights();
@@ -48,9 +54,8 @@ async function deleteFlight(id) {
 document.getElementById('flight-form').addEventListener('submit', async e => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target));
-  const res = await fetch(`${API}/flights`, {
+  const res = await apiFetch(`${API}/flights`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
   const data = await res.json();
@@ -70,10 +75,24 @@ async function loadDropdowns() {
 }
 
 function showMessage(text, ok) {
-  const m = document.getElementById('message');
+  const m = document.getElementById(canAddOrDelete ? 'message' : 'notice');
+  m.hidden = false;
   m.textContent = text;
   m.style.color = ok ? '#0a8f4d' : '#c62828';
 }
 
+// Show the right things for this user
+const notice = document.getElementById('notice');
+if (!currentUser()) {
+  notice.hidden = false;
+  notice.innerHTML = 'You are browsing as a guest. <a href="login.html">Log in</a> to book or manage flights.';
+} else if (!canChangeStatus) {
+  notice.hidden = false;
+  notice.textContent = 'Booking opens on Day 4. For now you can view all flights.';
+}
+
 loadFlights();
-loadDropdowns();
+if (canAddOrDelete) {
+  document.getElementById('add-flight').hidden = false;
+  loadDropdowns();
+}

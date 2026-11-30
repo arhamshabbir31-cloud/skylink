@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLink | My Account</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+
+  <main>
+    <section class="card profile">
+      <span class="avatar big" id="avatar"></span>
+      <div>
+        <h2 id="name">Loading...</h2>
+        <p class="hint" id="email"></p>
+        <span class="role-badge" id="role"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>What you can do</h2>
+      <p class="hint">Each role sees different pages and buttons</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    requireLoginPage();
+
+    const TILES = {
+      admin: [
+        ['Manage flights', 'Add, update and delete flights', 'index.html'],
+        ['Users and roles', 'Manage all accounts (Day 6)', ''],
+        ['Reports', 'Bookings, revenue and routes (Day 7)', '']
+      ],
+      airline_staff: [
+        ['Manage flights', 'Add flights and change their status', 'index.html'],
+        ['Aircraft maintenance', 'Service records (Day 6)', '']
+      ],
+      airport_staff: [
+        ['Flight status', 'Mark flights as boarding or delayed', 'index.html'],
+        ['Check-in and baggage', 'Boarding passes and bags (Day 5)', '']
+      ],
+      passenger: [
+        ['Search flights', 'See all flights and prices', 'index.html'],
+        ['Book a seat', 'Seat map and payment (Day 4)', ''],
+        ['My trips', 'Bookings and boarding passes (Day 5)', '']
+      ]
+    };
+
+    // GET /api/auth/me
+    (async () => {
+      const res = await apiFetch('/api/auth/me');
+      if (!res.ok) return;
+      const me = await res.json();
+      document.getElementById('avatar').textContent = me.name.charAt(0).toUpperCase();
+      document.getElementById('name').textContent = me.name;
+      document.getElementById('email').textContent = me.email + (me.phone ? ' · ' + me.phone : '');
+      document.getElementById('role').textContent = ROLE_LABELS[me.role];
+      document.getElementById('tiles').innerHTML = (TILES[me.role] || []).map(([title, text, link]) =>
+        link
+          ? `<a class="tile" href="${link}"><strong>${title}</strong><span>${text}</span></a>`
+          : `<div class="tile soon"><strong>${title}</strong><span>${text}</span></div>`
+      ).join('');
+    })();
+  </script>
+</body>
+</html>

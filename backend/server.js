@@ -3,8 +3,10 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const pool = require('./db');
 require('dotenv').config();
+const pool = require('./db');
+const authRoutes = require('./routes/auth');
+const { requireRole } = require('./middleware/auth');
 
 const app = express();
 app.use(cors());
@@ -12,6 +14,12 @@ app.use(express.json());
 
 // Serve the frontend pages (HTML, CSS, JS)
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
+
+// Login and signup: /api/auth/signup, /api/auth/login, /api/auth/me
+app.use('/api/auth', authRoutes);
+
+// Only these roles can add, change or delete flights
+const flightStaff = requireRole('admin', 'airline_staff');
 
 // Test: is the database connected?
 app.get('/api/health', async (req, res) => {
@@ -46,7 +54,7 @@ app.get('/api/flights', async (req, res) => {
 });
 
 // POST add a new flight
-app.post('/api/flights', async (req, res) => {
+app.post('/api/flights', flightStaff, async (req, res) => {
   const { flight_no, aircraft_id, origin_id, destination_id,
           departure_time, arrival_time, base_price } = req.body;
   try {
@@ -62,8 +70,8 @@ app.post('/api/flights', async (req, res) => {
   }
 });
 
-// PATCH change a flight's status (e.g. delayed, boarding)
-app.patch('/api/flights/:id', async (req, res) => {
+// PATCH change a flight's status (e.g. delayed, boarding) - airport staff can do this too
+app.patch('/api/flights/:id', requireRole('admin', 'airline_staff', 'airport_staff'), async (req, res) => {
   try {
     const result = await pool.query(
       'UPDATE flights SET status = $1 WHERE flight_id = $2 RETURNING *',
@@ -76,7 +84,7 @@ app.patch('/api/flights/:id', async (req, res) => {
 });
 
 // DELETE a flight
-app.delete('/api/flights/:id', async (req, res) => {
+app.delete('/api/flights/:id', flightStaff, async (req, res) => {
   try {
     const result = await pool.query('DELETE FROM flights WHERE flight_id = $1', [req.params.id]);
     if (result.rowCount === 0) return res.status(404).json({ error: 'Flight not found' });
