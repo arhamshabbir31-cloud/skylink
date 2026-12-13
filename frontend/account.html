@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SkyLink | My Account</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <nav id="nav"></nav>
@@ -32,22 +33,25 @@
 
     const TILES = {
       admin: [
-        ['Manage flights', 'Add, update and delete flights', 'index.html'],
-        ['Users and roles', 'Manage all accounts (Day 6)', ''],
-        ['Reports', 'Bookings, revenue and routes (Day 7)', '']
+        ['Manage flights', 'Add, update and delete flights', 'flights.html'],
+        ['Book a flight', 'Search and test a booking', 'search.html'],
+        ['Admin panel', 'Users, airports, aircraft, maintenance, loyalty', 'admin.html'],
+        ['Airport desk', 'Check-in, scan boarding passes, move bags', 'airport.html'],
+        ['Reports', 'Revenue, routes and seats sold, with charts', 'reports.html']
       ],
       airline_staff: [
-        ['Manage flights', 'Add flights and change their status', 'index.html'],
-        ['Aircraft maintenance', 'Service records (Day 6)', '']
+        ['Manage flights', 'Add flights and change their status', 'flights.html'],
+        ['Aircraft and maintenance', 'Fleet and service records', 'admin.html'],
+        ['Reports', 'Revenue, routes and seats sold, with charts', 'reports.html']
       ],
       airport_staff: [
-        ['Flight status', 'Mark flights as boarding or delayed', 'index.html'],
-        ['Check-in and baggage', 'Boarding passes and bags (Day 5)', '']
+        ['Flight status', 'Mark flights as boarding or delayed', 'flights.html'],
+        ['Airport desk', 'Check-in, scan boarding passes, move bags', 'airport.html']
       ],
       passenger: [
-        ['Search flights', 'See all flights and prices', 'index.html'],
-        ['Book a seat', 'Seat map and payment (Day 4)', ''],
-        ['My trips', 'Bookings and boarding passes (Day 5)', '']
+        ['Book a flight', 'Search flights, pick seats and pay', 'search.html'],
+        ['My trips', 'All your bookings and tickets', 'trips.html'],
+        ['Check in', 'Boarding pass with QR and bag tracker (from My Trips)', 'trips.html']
       ]
     };
 

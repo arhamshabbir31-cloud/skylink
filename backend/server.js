@@ -6,6 +6,9 @@ const path = require('path');
 require('dotenv').config();
 const pool = require('./db');
 const authRoutes = require('./routes/auth');
+const bookingRoutes = require('./routes/booking');
+const checkinRoutes = require('./routes/checkin');
+const adminRoutes = require('./routes/admin');
 const { requireRole } = require('./middleware/auth');
 
 const app = express();
@@ -17,6 +20,15 @@ app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // Login and signup: /api/auth/signup, /api/auth/login, /api/auth/me
 app.use('/api/auth', authRoutes);
+
+// Day 4: search, seats, bookings
+app.use('/api', bookingRoutes);
+
+// Day 5: check-in, boarding pass, baggage, airport staff desk
+app.use('/api', checkinRoutes);
+
+// Admin panel: users, airports, aircraft, maintenance, loyalty, notifications
+app.use('/api', adminRoutes);
 
 // Only these roles can add, change or delete flights
 const flightStaff = requireRole('admin', 'airline_staff');

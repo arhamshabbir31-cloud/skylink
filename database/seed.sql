@@ -65,3 +65,5 @@ INSERT INTO baggage (ticket_id, weight_kg, status) VALUES (1, 20, 'checked_in');
 INSERT INTO notifications (user_id, message) VALUES
 (4, 'Your booking #1 for flight SL101 is confirmed.'),
 (4, 'Check-in is open for flight SL101.');
+
+-- Next, run day4_flights.sql to add flights for the coming 21 days.

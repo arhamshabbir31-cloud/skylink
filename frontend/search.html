@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLink | Search flights</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="site">
+  <nav id="nav"></nav>
+
+  <section class="page-hero">
+    <svg class="bg-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+    <div class="wrap">
+      <span class="eyebrow reveal">Choose your flight</span>
+      <h1 class="display route-title reveal" style="--d:.1s;margin-top:14px">
+        <span id="t-from">From</span>
+        <svg class="plane-move" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+        <em id="t-to">To</em>
+      </h1>
+      <p class="reveal" style="--d:.2s" id="t-sub">&nbsp;</p>
+    </div>
+  </section>
+
+  <main class="wrap page-body">
+    <form class="panel mod-search reveal" id="search-form">
+      <div class="field"><label for="from">From</label><select id="from"></select><small>&nbsp;</small></div>
+      <button type="button" class="swap" id="swap" aria-label="Swap cities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+      <div class="field"><label for="to">To</label><select id="to"></select><small>&nbsp;</small></div>
+      <div class="field"><label for="date">Departure</label><input type="date" id="date" required></div>
+      <div class="field"><label for="pax">Travellers</label><select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <button class="btn btn-navy" type="submit">Update</button>
+    </form>
+
+    <div class="date-strip" id="dates" aria-label="Choose a day"></div>
+
+    <div class="results-bar">
+      <h2 id="count">Searching...</h2>
+      <div class="sort" id="sort">
+        <button type="button" class="on" data-sort="time">Earliest</button>
+        <button type="button" data-sort="price">Cheapest</button>
+        <button type="button" data-sort="duration">Fastest</button>
+      </div>
+    </div>
+
+    <div id="results"></div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="ui.js"></script>
+  <script src="search.js"></script>
+</body>
+</html>

@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SkyLink | Sign up</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body class="auth-page">
   <div class="auth-shell">
     <aside class="auth-side">
-      <a class="nav-logo big" href="index.html">Sky<span>Link</span></a>
+      <a class="sn-logo" href="index.html"><span class="mark"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>Sky<em>Link</em></span></a>
       <h1>Fly smarter with SkyLink.</h1>
       <p>Create a free passenger account to book flights and earn loyalty points on every trip.</p>
       <svg class="plane" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M62 30c0-2-2-3-4-3H40L26 6h-6l7 21H14l-5-6H4l3 11-3 11h5l5-6h13l-7 21h6l14-21h18c2 0 4-1 4-3z"/></svg>
@@ -54,7 +55,7 @@
       const data = await res.json();
       if (!res.ok) { msg.textContent = data.error; msg.className = 'error'; return; }
       saveSession(data.token, data.user);
-      window.location.href = 'account.html';
+      window.location.href = safeNext('account.html');
     });
   </script>
 </body>

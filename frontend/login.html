@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SkyLink | Log in</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body class="auth-page">
   <div class="auth-shell">
     <aside class="auth-side">
-      <a class="nav-logo big" href="index.html">Sky<span>Link</span></a>
+      <a class="sn-logo" href="index.html"><span class="mark"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>Sky<em>Link</em></span></a>
       <h1>Your journey starts here.</h1>
       <p>Book flights, pick your seat, check in and track your bags, all in one place.</p>
       <svg class="plane" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M62 30c0-2-2-3-4-3H40L26 6h-6l7 21H14l-5-6H4l3 11-3 11h5l5-6h13l-7 21h6l14-21h18c2 0 4-1 4-3z"/></svg>
@@ -26,7 +27,7 @@
       </form>
       <p id="message"></p>
 
-      <p class="switch">New to SkyLink? <a href="signup.html">Create an account</a></p>
+      <p class="switch">New to SkyLink? <a href="#" id="to-signup">Create an account</a></p>
 
       <div class="demo">
         <p>Demo accounts (password: <code>password123</code>)</p>
@@ -42,7 +43,8 @@
 
   <script src="auth.js"></script>
   <script>
-    if (getSession()) window.location.href = 'index.html';
+    const afterLogin = u => safeNext(STAFF_ROLES.includes(u.role) ? 'flights.html' : 'index.html');
+    if (getSession()) window.location.href = afterLogin(currentUser());
     const form = document.getElementById('login-form');
     const msg = document.getElementById('message');
 
@@ -58,8 +60,10 @@
       const data = await res.json();
       if (!res.ok) { msg.textContent = data.error; msg.className = 'error'; return; }
       saveSession(data.token, data.user);
-      window.location.href = 'index.html';
+      window.location.href = afterLogin(data.user);
     });
+
+    document.getElementById('to-signup').href = 'signup.html' + location.search;
 
     // Demo buttons fill the form
     document.querySelectorAll('.demo-buttons button').forEach(b => b.addEventListener('click', () => {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLink | Admin panel</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="site">
+  <nav id="nav"></nav>
+
+  <section class="page-hero">
+    <svg class="bg-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+    <div class="wrap">
+      <span class="eyebrow reveal">Admin panel</span>
+      <h1 class="display reveal" style="--d:.1s;margin-top:14px">Control <em>center</em></h1>
+      <p class="reveal" style="--d:.2s" id="who">&nbsp;</p>
+      <a class="btn btn-coral reveal" style="--d:.3s;margin-top:18px" href="reports.html">View reports & charts →</a>
+    </div>
+  </section>
+
+  <main class="wrap page-body">
+    <div class="ov-grid" id="overview"></div>
+    <section class="panel">
+      <div class="atabs" id="tabs"><span class="pillbg"></span></div>
+      <div id="tab-body"></div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="ui.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

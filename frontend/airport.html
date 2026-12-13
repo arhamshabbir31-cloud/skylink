@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLink | Airport desk</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="site">
+  <nav id="nav"></nav>
+
+  <section class="page-hero">
+    <svg class="bg-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+    <div class="wrap">
+      <span class="eyebrow reveal">Staff only</span>
+      <h1 class="display reveal" style="--d:.1s;margin-top:14px">Airport <em>desk</em></h1>
+      <p class="reveal" style="--d:.2s">Check passengers in, scan boarding passes at the gate and move bags along.</p>
+    </div>
+  </section>
+
+  <main class="wrap page-body">
+    <section class="panel" style="margin-bottom:22px">
+      <div class="pane-head" style="margin-bottom:10px"><h2>Gate scanner</h2><span style="color:var(--muted);font-weight:700">Type or paste the code under the QR</span></div>
+      <form class="scanner" id="scan-form">
+        <div class="field"><label for="code">Boarding pass code</label><input id="code" placeholder="SKYLINK-SL101-3C-XXXXXXXXXX" autocomplete="off"></div>
+        <button class="btn btn-navy" type="submit">Verify</button>
+      </form>
+      <div id="scan-result"></div>
+    </section>
+
+    <div class="desk">
+      <section class="panel">
+        <div class="pane-head"><h2 style="font-size:30px">Flights</h2></div>
+        <div class="flist" id="flights"><div class="skeleton" style="height:300px"></div></div>
+      </section>
+      <section class="panel">
+        <div class="pane-head"><h2 style="font-size:30px" id="f-title">Passengers</h2><span id="f-sub" style="color:var(--muted);font-weight:700"></span></div>
+        <div class="desk-table-wrap" id="pax"><p style="color:var(--muted)">Choose a flight on the left.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="ui.js"></script>
+  <script>
+    if (!hasRole('admin', 'airline_staff', 'airport_staff')) location.href = currentUser() ? 'index.html' : 'login.html?next=airport.html';
+
+    const BAG_STATUS = { checked_in: 'Checked in', loaded: 'Loaded', in_transit: 'In the air', arrived: 'Arrived', lost: 'Missing' };
+    let current = null;
+
+    // GET /api/staff/flights
+    async function loadFlights() {
+      const r = await apiFetch('/api/staff/flights');
+      const list = r.ok ? await r.json() : [];
+      const box = document.getElementById('flights');
+      box.innerHTML = list.map(f => {
+        const p = f.passengers ? Math.round(f.checked_in / f.passengers * 100) : 0;
+        return `<button class="fitem ${current === f.flight_id ? 'on' : ''}" data-id="${f.flight_id}">
+          <b>${f.flight_no} · ${f.origin_code} → ${f.destination_code}</b>
+          <span class="ring" style="--p:${p}"><span>${f.checked_in}/${f.passengers}</span></span>
+          <small>${fmtDay(f.departure_time)} · ${fmtTime(f.departure_time)} · ${f.status}</small>
+        </button>`;
+      }).join('') || '<p style="color:var(--muted)">No flights from today.</p>';
+      box.querySelectorAll('.fitem').forEach(b => b.onclick = () => {
+        current = Number(b.dataset.id);
+        box.querySelectorAll('.fitem').forEach(x => x.classList.toggle('on', x === b));
+        loadPassengers();
+      });
+      if (!current && list[0]) box.querySelector('.fitem').click();
+    }
+
+    // GET /api/staff/flights/:id/passengers
+    async function loadPassengers() {
+      const r = await apiFetch(`/api/staff/flights/${current}/passengers`);
+      const list = r.ok ? await r.json() : [];
+      const box = document.getElementById('pax');
+      const f = list[0];
+      document.getElementById('f-title').textContent = 'Passengers';
+      document.getElementById('f-sub').textContent = `${list.filter(p => p.checked_in).length} of ${list.length} checked in`;
+      if (!list.length) { box.innerHTML = '<p style="color:var(--muted)">No passengers have booked this flight yet.</p>'; return; }
+      box.innerHTML = `<table class="pax-table">
+        <thead><tr><th>Seat</th><th>Passenger</th><th>Check-in</th><th>Bags</th></tr></thead>
+        <tbody>${list.map((p, i) => `
+          <tr style="animation-delay:${i * .05}s">
+            <td class="seatno">${p.seat_no}</td>
+            <td><b>${escapeHtml(p.full_name)}</b><br><small style="color:var(--muted)">${escapeHtml(p.passport_no)} · ${p.seat_class}</small></td>
+            <td>${p.checked_in
+              ? `<span class="pill2 confirmed">Gate ${p.gate}</span>`
+              : (p.window.state === 'closed' ? '<span class="pill2 cancelled">Closed</span>' : `<button class="btn btn-coral" style="padding:8px 14px;font-size:13px" data-checkin="${p.ticket_id}">Check in</button>`)}</td>
+            <td>${p.bags.length ? p.bags.map(b => `
+              <div class="bag-pill">${b.tag} · ${b.weight_kg} kg
+                <select data-bag="${b.baggage_id}">${Object.entries(BAG_STATUS).map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+              </div>`).join('') : '<small style="color:var(--muted)">No bags</small>'}</td>
+          </tr>`).join('')}</tbody></table>`;
+
+      // PATCH /api/baggage/:id
+      box.querySelectorAll('select[data-bag]').forEach(sel => sel.onchange = async () => {
+        const res = await apiFetch(`/api/baggage/${sel.dataset.bag}`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+        toast(res.ok ? `Bag moved to: ${BAG_STATUS[sel.value]}` : (await res.json()).error, res.ok ? 'ok' : 'bad');
+      });
+      // check a passenger in at the desk (no bags)
+      box.querySelectorAll('[data-checkin]').forEach(btn => btn.onclick = async () => {
+        btn.disabled = true;
+        const res = await apiFetch(`/api/tickets/${btn.dataset.checkin}/checkin`, { method: 'POST', body: JSON.stringify({ bags: [] }) });
+        const data = await res.json();
+        toast(res.ok ? `${data.full_name} checked in, gate ${data.gate}` : data.error, res.ok ? 'ok' : 'bad');
+        loadPassengers(); loadFlights();
+      });
+    }
+
+    // GET /api/staff/verify/:code
+    document.getElementById('scan-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const code = document.getElementById('code').value.trim();
+      if (!code) return;
+      const r = await apiFetch(`/api/staff/verify/${encodeURIComponent(code)}`);
+      const data = await r.json();
+      const box = document.getElementById('scan-result');
+      box.innerHTML = r.ok
+        ? `<div class="scan-result ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M7 12l3 3 7-7"/></svg>
+            <div>VALID · ${escapeHtml(data.ticket.full_name)} · ${data.ticket.flight_no} · Seat ${data.ticket.seat_no} · Gate ${data.ticket.gate} · ${data.ticket.bags.length} bag(s)</div></div>`
+        : `<div class="scan-result bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M8 8l8 8M16 8l-8 8"/></svg>
+            <div>NOT VALID · ${escapeHtml(data.error || 'Unknown code')}</div></div>`;
+    });
+
+    loadFlights();
+  </script>
+</body>
+</html>
