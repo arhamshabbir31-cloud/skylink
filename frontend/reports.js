@@ -53,10 +53,10 @@ if (!hasRole('admin', 'airline_staff')) location.href = currentUser() ? 'index.h
       <path class="c-line ${animate && !REDUCED_MOTION ? 'draw' : ''}" d="${line}"/>
       <g class="c-cross" visibility="hidden"><line y1="${T}" y2="${H - B}"/><circle r="5"/></g>
       <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>
-    </svg><div class="tip" hidden></div>`;
+    </svg><div class="chart-tip" hidden></div>`;
     const path = box.querySelector('.c-line');
     path.style.setProperty('--len', path.getTotalLength());
-    const cross = box.querySelector('.c-cross'), tip = box.querySelector('.tip'), svg = box.querySelector('svg');
+    const cross = box.querySelector('.c-cross'), tip = box.querySelector('.chart-tip'), svg = box.querySelector('svg');
     const move = e => {
       const rect = svg.getBoundingClientRect(), px = (e.clientX - rect.left) / rect.width * W;
       const i = Math.max(0, Math.min(r.daily.length - 1, Math.round((px - L) / (W - L - R) * (r.daily.length - 1))));

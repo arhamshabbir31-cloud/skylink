@@ -128,8 +128,8 @@ requireLoginPage();
       <div class="pax-card" data-i="${i}">
         <h3><i>${i + 1}</i>Passenger ${i + 1}${i === 0 ? ' <small style="color:var(--muted);font-weight:600">(you)</small>' : ''}</h3>
         <div class="pax-grid">
-          <div class="field"><label>Full name (as on passport)</label><input name="full_name" value="${escapeHtml(p.full_name)}" placeholder="e.g. Ali Khan" autocomplete="name"></div>
-          <div class="field"><label>Passport number</label><input name="passport_no" value="${escapeHtml(p.passport_no)}" placeholder="e.g. AB1234567" style="text-transform:uppercase"></div>
+          <div class="field"><label>Full name (as on passport)</label><input name="full_name" value="${escapeHtml(p.full_name)}" placeholder="Ali Khan" autocomplete="name"></div>
+          <div class="field"><label>Passport number</label><input name="passport_no" value="${escapeHtml(p.passport_no)}" placeholder="AB1234567" style="text-transform:uppercase"></div>
           <div class="field"><label>Date of birth</label><input type="date" name="date_of_birth" value="${p.date_of_birth}" max="${isoDate(new Date())}"></div>
           <div class="field"><label>Phone (optional)</label><input name="phone" value="${escapeHtml(p.phone)}" placeholder="03XX XXXXXXX" inputmode="tel"></div>
         </div>
@@ -143,22 +143,24 @@ requireLoginPage();
   }
 
   function validatePassengers() {
-    let ok = true, firstBad = null;
+    let ok = true, firstBad = null, problem = '';
     const seen = new Set();
     document.querySelectorAll('.pax-card').forEach((card, i) => {
       const p = state.passengers[i];
-      const mark = (name, bad) => {
+      const mark = (name, bad, why) => {
         const field = card.querySelector(`[name=${name}]`).closest('.field');
         field.classList.toggle('bad', bad);
-        if (bad) { ok = false; firstBad = firstBad || field; }
+        if (bad) { ok = false; firstBad = firstBad || field; problem = problem || `Passenger ${i + 1}: ${why}`; }
       };
       const pass = p.passport_no.trim().toUpperCase();
-      mark('full_name', p.full_name.trim().length < 3);
-      mark('passport_no', !/^[A-Z0-9]{5,15}$/.test(pass) || seen.has(pass));
+      mark('full_name', p.full_name.trim().length < 3, 'enter the full name');
+      mark('passport_no', !/^[A-Z0-9]{5,15}$/.test(pass) || seen.has(pass),
+        seen.has(pass) ? 'this passport number is already used for another passenger'
+                       : 'passport number can only have letters and numbers (5 to 15), no dots or spaces');
       seen.add(pass);
     });
     if (!ok) {
-      toast('Please check the highlighted fields (name and a unique passport number)', 'bad');
+      toast(problem, 'bad');
       firstBad.querySelector('input').focus();
     }
     return ok;

@@ -864,8 +864,8 @@ nav#nav.site-nav.over-hero.scrolled { background: rgba(6, 19, 54, .92); padding-
 .c-area { fill: url(#areaGrad); opacity: 0; animation: fadeIn 1s .6s forwards; }
 .c-cross line { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .c-cross circle { fill: #1f5fd1; stroke: #fff; stroke-width: 2; }
-.tip { position: absolute; pointer-events: none; background: var(--navy-900); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; transform: translate(-50%, calc(-100% - 12px)); box-shadow: var(--shadow); z-index: 3; }
-.tip small { display: block; color: var(--sky-2); font-weight: 600; font-size: 11px; }
+.chart-tip { position: absolute; pointer-events: none; background: var(--navy-900); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; transform: translate(-50%, calc(-100% - 12px)); box-shadow: var(--shadow); z-index: 3; }
+.chart-tip small { display: block; color: var(--sky-2); font-weight: 600; font-size: 11px; }
 .hbars { display: grid; gap: 12px; }
 .hbar { display: grid; grid-template-columns: 120px 1fr 110px; gap: 12px; align-items: center; font-size: 14px; }
 .hbar b { font-weight: 800; }
